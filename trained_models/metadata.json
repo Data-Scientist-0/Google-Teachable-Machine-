@@ -1,0 +1,14 @@
+{
+  "classes": [
+    "a",
+    "b"
+  ],
+  "num_classes": 2,
+  "total_samples": 2,
+  "class_counts": {
+    "a": 1,
+    "b": 1
+  },
+  "train_accuracy": 100.0,
+  "trained_at": "2026-05-21T13:41:36.237208+00:00"
+}

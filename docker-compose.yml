@@ -1,0 +1,57 @@
+version: "3.9"
+
+# ── Networks ───────────────────────────────────────────────────────────────
+networks:
+  tm_network:
+    driver: bridge
+
+# ── Volumes (persist dataset and model across restarts) ───────────────────
+volumes:
+  datasets:
+  trained_models:
+
+# ── Services ───────────────────────────────────────────────────────────────
+services:
+
+  # ── FastAPI backend ──────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: tm_backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - datasets:/app/datasets
+      - trained_models:/app/trained_models
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DEBUG=false
+    networks:
+      - tm_network
+    healthcheck:
+      # FIX BUG 6: use wget (available in slim) instead of python urllib
+      # wget -q --spider is lighter than spawning a full Python interpreter
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s    # Allow time for MobileNetV3 weights to download on first run
+
+  # ── Streamlit frontend ───────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: tm_frontend
+    restart: unless-stopped
+    ports:
+      - "8501:8501"
+    environment:
+      - BACKEND_URL=http://backend:8000
+    networks:
+      - tm_network
+    depends_on:
+      backend:
+        condition: service_healthy

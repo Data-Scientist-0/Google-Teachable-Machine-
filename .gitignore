@@ -1,0 +1,37 @@
+# Python virtual environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# ML artifacts (large files — don't upload)
+backend/trained_models/*.pkl
+backend/trained_models/*.json
+
+# Dataset images (personal data — don't upload)
+backend/datasets/
+
+# Environment files
+.env
+*.env
+
+# IDE files
+.vscode/
+.idea/
+*.code-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Docker volumes
+docker-volumes/
